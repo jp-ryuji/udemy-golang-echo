@@ -1,7 +1,7 @@
 version: "3.8"
 
 services:
-  dev-postgres:
+  echo-postgres:
     image: postgres:15.1-alpine
     ports:
       - 5434:5432
@@ -12,6 +12,19 @@ services:
     restart: always
     networks:
       - lesson
+
+  echo-pgadmin:
+    image: dpage/pgadmin4
+    restart: always
+    ports:
+      - 82:80
+    environment:
+      PGADMIN_DEFAULT_EMAIL: echo@example.com
+      PGADMIN_DEFAULT_PASSWORD: echopassword
+    volumes:
+      - ./docker/pgadmin:/var/lib/pgadmin
+    depends_on:
+      - echo-postgres
 
 networks:
   lesson:
