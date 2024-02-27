@@ -32,6 +32,7 @@ func (tr *taskRepository) GetAllTasks(tasks *[]model.Task, userId uint) error {
 }
 
 func (tr *taskRepository) GetTaskById(task *model.Task, userId uint, taskId uint) error {
+	// NOTE: 取得したタスクを、task (pointer) が示すアドレスに書き込む。
 	if err := tr.db.Joins("User").Where("user_id=?", userId).First(task, taskId).Error; err != nil {
 		return err
 	}
@@ -46,10 +47,12 @@ func (tr *taskRepository) CreateTask(task *model.Task) error {
 }
 
 func (tr *taskRepository) UpdateTask(task *model.Task, userId uint, taskId uint) error {
+	// NOTE: Clauses(clause.Returning{}) を付けると、更新した後のタスクのオブジェクトを、task の pointer が指し示す先に書き込んでくれる。
 	result := tr.db.Model(task).Clauses(clause.Returning{}).Where("id=? AND user_id=?", taskId, userId).Update("title", task.Title)
 	if result.Error != nil {
 		return result.Error
 	}
+	// NOTE: 更新対象が見つからなくてもエラーにはならない。よって、RowsAffected で判定する。
 	if result.RowsAffected < 1 {
 		return fmt.Errorf("object does not exist")
 	}

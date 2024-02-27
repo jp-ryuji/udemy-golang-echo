@@ -16,15 +16,20 @@ type IUserUsecase interface {
 	Login(user model.User) (string, error)
 }
 
+// NOTE: このファイル内のコードが依存する interface を定義する。
 type userUsecase struct {
 	ur repository.IUserRepository
 	uv validator.IUserValidator
 }
 
+// NOTE: contructor の定義。外部でインスタンス化されたものを受け取る。
 func NewUserUsecase(ur repository.IUserRepository, uv validator.IUserValidator) IUserUsecase {
+	// NOTE: userUsecase 構造体の実体を作成し、pointer を返している。
+	//   返り値は IUserUsecase で、これを満たす全てのメソッドを実装する必要がある。
 	return &userUsecase{ur, uv}
 }
 
+// NOTE: userUsecase　をポインターレシーバとして、SingUp メソッドを実装する。
 func (uu *userUsecase) SignUp(user model.User) (model.UserResponse, error) {
 	if err := uu.uv.UserValidate(user); err != nil {
 		return model.UserResponse{}, err
@@ -49,6 +54,7 @@ func (uu *userUsecase) Login(user model.User) (string, error) {
 		return "", err
 	}
 	storedUser := model.User{}
+	// NOTE: storedUser に検索したユーザー情報を格納する（戻り値ではなく）。これは、gorm の仕様に沿った実装だと思われる。
 	if err := uu.ur.GetUserByEmail(&storedUser, user.Email); err != nil {
 		return "", err
 	}

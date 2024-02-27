@@ -26,9 +26,9 @@ func NewRouter(uc controller.IUserController, tc controller.ITaskController) *ec
 		CookiePath:     "/",
 		CookieDomain:   os.Getenv("API_DOMAIN"),
 		CookieHTTPOnly: true,
-		CookieSameSite: http.SameSiteNoneMode,
-		//CookieSameSite: http.SameSiteDefaultMode,
-		//CookieMaxAge:   60,
+		// CookieSameSite: http.SameSiteNoneMode,  // NOTE: ローカルテスト用にコメントアウト
+		CookieSameSite: http.SameSiteDefaultMode,
+		CookieMaxAge:   60,
 	}))
 
 	e.POST("/signup", uc.SignUp)
@@ -39,7 +39,7 @@ func NewRouter(uc controller.IUserController, tc controller.ITaskController) *ec
 	t := e.Group("/tasks")
 	t.Use(echojwt.WithConfig(echojwt.Config{
 		SigningKey:  []byte(os.Getenv("SECRET")),
-		TokenLookup: "cookie:token",
+		TokenLookup: "cookie:token", // NOTE: jwt を読み取る時に、どこに保存されているかを指定
 	}))
 	t.GET("", tc.GetAllTasks)
 	t.GET("/:taskId", tc.GetTaskById)

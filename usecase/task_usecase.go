@@ -28,6 +28,7 @@ func (tu *taskUsecase) GetAllTasks(userId uint) ([]model.TaskResponse, error) {
 	if err := tu.tr.GetAllTasks(&tasks, userId); err != nil {
 		return nil, err
 	}
+	// NOTE: range + append で、レスポンス（配列の struct）を作成している。
 	resTasks := []model.TaskResponse{}
 	for _, v := range tasks {
 		t := model.TaskResponse{

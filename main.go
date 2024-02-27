@@ -15,6 +15,7 @@ func main() {
 	userValidator := validator.NewUserValidator()
 	taskValidator := validator.NewTaskValidator()
 
+	// NOTE: コンストラクタ (NewUserRepository) に、db インスタンスを注入している。
 	userRepository := repository.NewUserRepository(db)
 	taskRepository := repository.NewTaskRepository(db)
 
